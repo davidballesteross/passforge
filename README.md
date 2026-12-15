@@ -35,7 +35,7 @@ incorrect password simply fails to decrypt.
 
 - 🎲 Secure password generator with per-class controls (length, upper, lower, digits, symbols)
 - 🚫 Optional exclusion of ambiguous look-alike characters (`Il1O0o…`)
-- 🗣️ Diceware-style passphrase generator
+- 🗣️ Diceware-style passphrase generator using the [EFF large word list](https://www.eff.org/dice) (~12.9 bits per word, 5 words ≈ 65 bits)
 - 📊 Entropy estimation and a plain-language strength label
 - 🔒 Encrypted, atomic, file-backed vault (`add`, `get`, `ls`, `rm`)
 - 🔑 Change-master-password support (re-keys the whole vault)
@@ -124,3 +124,10 @@ pytest -q
 ## License
 
 Released under the [MIT License](LICENSE). © ballesteross.
+
+### Credits
+
+The passphrase word list ([`passforge/data/eff_large_wordlist.txt`](passforge/data/eff_large_wordlist.txt))
+is the [EFF Large Wordlist](https://www.eff.org/dice) by the Electronic Frontier
+Foundation, used under [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/).
+The four hyphenated words are skipped when it is loaded.
