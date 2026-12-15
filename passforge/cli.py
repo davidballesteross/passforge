@@ -14,6 +14,7 @@ from .generator import (
     entropy_bits,
     generate_passphrase,
     generate_password,
+    passphrase_entropy_bits,
     strength_label,
 )
 from .vault import Entry, Vault, VaultError, WrongPassword
@@ -55,10 +56,11 @@ def cmd_gen(args: argparse.Namespace) -> int:
             secret = generate_passphrase(
                 words=args.words, separator=args.separator, capitalize=args.capitalize
             )
+            bits = passphrase_entropy_bits(args.words)
         else:
             secret = generate_password(_policy_from_args(args))
-        if args.show_strength:
             bits = entropy_bits(secret)
+        if args.show_strength:
             print(f"{secret}\t[{bits:.0f} bits · {strength_label(bits)}]")
         else:
             print(secret)
