@@ -9,6 +9,7 @@ import math
 import secrets
 import string
 from dataclasses import dataclass
+from importlib.resources import files
 
 # Characters that are easy to confuse when read aloud or in some fonts.
 AMBIGUOUS = set("Il1O0o|`'\";:,.")
@@ -95,7 +96,7 @@ def generate_password(policy: PasswordPolicy | None = None) -> str:
 
 
 def generate_passphrase(words: int = 5, separator: str = "-", capitalize: bool = False) -> str:
-    """Generate a diceware-style passphrase from a built-in word list."""
+    """Generate a diceware-style passphrase from the EFF large word list."""
     if words < 1:
         raise ValueError("a passphrase needs at least one word")
     chosen = [secrets.choice(WORDLIST) for _ in range(words)]
@@ -154,19 +155,24 @@ def strength_label(bits: float) -> str:
     return "very strong"
 
 
-# A compact, curated word list for passphrases (EFF-style short words).
-WORDLIST: tuple[str, ...] = (
-    "apple", "amber", "anchor", "arrow", "atlas", "basil", "beacon", "birch",
-    "bison", "bloom", "bramble", "breeze", "bronze", "cabin", "canyon", "cedar",
-    "cinder", "clover", "cobalt", "comet", "coral", "cosmos", "cove", "crane",
-    "crimson", "cypress", "dagger", "dawn", "delta", "dune", "ember", "ferry",
-    "fjord", "flint", "fox", "frost", "garnet", "glacier", "granite", "grove",
-    "harbor", "hazel", "heron", "ivory", "jade", "jasper", "kelp", "kite",
-    "lagoon", "lantern", "larch", "lemon", "lily", "lotus", "lunar", "maple",
-    "marble", "meadow", "mint", "mirth", "moss", "nebula", "nectar", "nimbus",
-    "oak", "ocean", "onyx", "opal", "orbit", "otter", "pebble", "pine",
-    "piper", "plum", "quartz", "quill", "quiver", "raven", "reef", "river",
-    "rowan", "ruby", "saffron", "sage", "sierra", "slate", "solar", "spruce",
-    "storm", "summit", "tide", "topaz", "tulip", "umber", "valley", "velvet",
-    "willow", "zephyr",
-)
+def _load_wordlist() -> tuple[str, ...]:
+    """Load the EFF large word list shipped in ``passforge/data``.
+
+    The file is kept exactly as the EFF publishes it (7776 words, one per
+    roll of five dice). The four hyphenated words (``drop-down``,
+    ``felt-tip``, ``t-shirt``, ``yo-yo``) are skipped so the default ``-``
+    separator stays unambiguous; joining them instead would duplicate
+    ``yoyo``. That leaves 7772 distinct words, ~12.9 bits each.
+    """
+    text = files("passforge").joinpath("data/eff_large_wordlist.txt").read_text(encoding="ascii")
+    words = []
+    for line in text.splitlines():
+        _dice, word = line.split("\t")
+        if "-" not in word:
+            words.append(word)
+    return tuple(words)
+
+
+# EFF Large Wordlist, (c) Electronic Frontier Foundation, CC BY 3.0 US:
+# https://www.eff.org/dice
+WORDLIST: tuple[str, ...] = _load_wordlist()
