@@ -34,5 +34,8 @@ dev = ["pytest>=8.0"]
 [tool.setuptools.packages.find]
 include = ["passforge*"]
 
+[tool.setuptools.package-data]
+passforge = ["data/*.txt"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
