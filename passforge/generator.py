@@ -104,11 +104,26 @@ def generate_passphrase(words: int = 5, separator: str = "-", capitalize: bool =
     return separator.join(chosen)
 
 
+def passphrase_entropy_bits(words: int, wordlist_size: int | None = None) -> float:
+    """Entropy in bits of a passphrase of ``words`` words chosen at random.
+
+    Each word is one uniform pick from the word list, so a passphrase carries
+    ``words * log2(len(wordlist))`` bits no matter how many letters it has.
+    Separators and capitalisation are fixed choices and add nothing.
+    """
+    if words < 1:
+        return 0.0
+    size = wordlist_size if wordlist_size is not None else len(set(WORDLIST))
+    return words * math.log2(max(size, 1))
+
+
 def entropy_bits(password: str, alphabet_size: int | None = None) -> float:
     """Estimate the entropy of a password in bits.
 
     When ``alphabet_size`` is not supplied it is inferred from the character
-    classes actually present in the password.
+    classes actually present in the password. This assumes every character
+    was chosen at random: do not use it for passphrases, whose strength
+    depends on the word list (see :func:`passphrase_entropy_bits`).
     """
     if not password:
         return 0.0
