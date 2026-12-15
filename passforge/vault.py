@@ -130,10 +130,18 @@ class Vault:
             "salt": base64.b64encode(self._salt).decode("ascii"),
             "token": token.decode("ascii"),
         }
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        # Owner-only permissions (on POSIX): the vault is encrypted, but a
+        # readable file still invites an offline attack on the master password.
+        self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         tmp = self.path.with_suffix(self.path.suffix + ".tmp")
-        tmp.write_text(json.dumps(blob, indent=2), encoding="utf-8")
-        os.replace(tmp, self.path)  # atomic on same filesystem
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            if os.name == "posix":
+                os.fchmod(fh.fileno(), 0o600)  # in case a stale .tmp existed
+            fh.write(json.dumps(blob, indent=2))
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, self.path)  # atomic on same filesystem; keeps 0600
 
     # ----- operations --------------------------------------------------
 
